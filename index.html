@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JellyStack — your jellies. your newsletter.</title>
+<meta name="description" content="Pick a Jelly username, collect emails, post a jelly → it ships as a newsletter. Stripe handles the money. You handle the vibes.">
+<meta property="og:title" content="JellyStack — your jellies. your newsletter.">
+<meta property="og:description" content="A Substack for indie Jelly makers. Type a Jelly username, post your jellies, send them out as newsletters. Stripe-ready.">
+<meta property="og:image" content="/favicon.svg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg0: #fff8ec;
+    --bg1: #ffffff;
+    --ink0: #1a1a1a;
+    --ink1: #3c3b3a;
+    --ink-mute: #817e79;
+    --line: #ddd7cd;
+    --line-strong: #bab5ad;
+    --accent: #ff5c8a;
+    --accent-ink: #b8204b;
+    --accent-soft: #ffbac5;
+    --glow: rgba(255,92,138,.18);
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Inter', -apple-system, system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --radius: 14px;
+    --pad: clamp(20px, 4vw, 56px);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg0);
+    color: var(--ink0);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    padding: max(0px, env(safe-area-inset-top)) max(0px, env(safe-area-inset-right)) max(0px, env(safe-area-inset-bottom)) max(0px, env(safe-area-inset-left));
+  }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  .container { width: 100%; max-width: 1120px; margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin: 0 0 18px;
+  }
+  h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
+  h1 { font-size: clamp(40px, 6.4vw, 84px); }
+  h2 { font-size: clamp(28px, 4vw, 46px); font-weight: 400; }
+  h3 { font-size: clamp(18px, 1.8vw, 22px); font-weight: 600; font-family: var(--body); letter-spacing: 0; }
+  h1 em, h2 em { font-style: italic; color: var(--accent-ink); font-weight: 400; }
+  p { margin: 0 0 1em; }
+
+  /* NAV */
+  nav.bar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,248,236,.84);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.bar .row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 16px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand .mark {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ff8aa9, var(--accent) 60%, var(--accent-ink));
+    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 6px 16px var(--glow);
+    display: inline-grid; place-items: center; color: white; font-family: var(--display); font-size: 16px; font-weight: 600;
+  }
+  .brand .name { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+  .brand .name span { color: var(--accent-ink); }
+  .nav-links { display: none; gap: 22px; align-items: center; }
+  .nav-links a { text-decoration: none; font-size: 14px; color: var(--ink1); }
+  .nav-links a:hover { color: var(--accent-ink); }
+  .nav-cta {
+    background: var(--ink0); color: var(--bg0);
+    padding: 10px 16px; border-radius: 999px; text-decoration: none;
+    font-weight: 600; font-size: 13px; letter-spacing: .01em;
+  }
+  .nav-cta:hover { background: var(--accent-ink); }
+  @media (min-width: 760px) { .nav-links { display: flex; } }
+
+  /* HERO */
+  .hero { padding: clamp(36px, 7vw, 96px) 0 clamp(40px, 6vw, 80px); position: relative; }
+  .hero .grid { display: grid; grid-template-columns: 1fr; gap: 40px; align-items: center; }
+  @media (min-width: 880px) { .hero .grid { grid-template-columns: 1.15fr .9fr; gap: 56px; } }
+  .hero .kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 999px; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink1); background: var(--bg1); }
+  .hero .kicker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--glow); }
+  .hero h1 { margin: 20px 0 22px; }
+  .hero .sub { font-size: clamp(16px, 1.6vw, 19px); color: var(--ink1); max-width: 56ch; }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none; border: 1px solid transparent; min-height: 44px; transition: transform .12s ease, background .15s ease; }
+  .btn-primary { background: var(--ink0); color: var(--bg0); }
+  .btn-primary:hover { background: var(--accent-ink); }
+  .btn-secondary { background: transparent; color: var(--ink0); border-color: var(--line-strong); }
+  .btn-secondary:hover { border-color: var(--ink0); }
+  .btn:active { transform: translateY(1px); }
+  .hero-art { position: relative; aspect-ratio: 4/5; border-radius: var(--radius); overflow: hidden; background: linear-gradient(135deg, #fff0d6, #ffd9e2 60%, #fff8ec); box-shadow: 0 24px 60px -22px rgba(184,32,75,.25), 0 4px 0 rgba(255,255,255,.7) inset; }
+  .hero-art img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-art .seal { position: absolute; top: 18px; right: 18px; width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ff8aa9, var(--accent) 55%, var(--accent-ink)); display: grid; place-items: center; color: #fff8ec; font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-align: center; box-shadow: 0 10px 30px var(--glow); transform: rotate(-8deg); }
+  .hero-art .seal::before { content: "✦"; position: absolute; bottom: 8px; right: 12px; font-size: 14px; opacity: .9; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; max-width: 480px; }
+  .hero-stat { background: var(--bg1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .hero-stat strong { display: block; font-family: var(--display); font-size: 22px; color: var(--ink0); font-weight: 600; }
+  .hero-stat span { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-mute); }
+
+  /* SECTION SCAFFOLD */
+  section.s { padding: clamp(56px, 8vw, 112px) 0; border-top: 1px solid var(--line); position: relative; }
+  section.s.alt { background: var(--bg1); }
+  section.s .head { max-width: 720px; margin-bottom: 44px; }
+  section.s .head p.lede { color: var(--ink1); font-size: clamp(16px, 1.6vw, 19px); margin-top: 14px; }
+
+  /* CLAIM (the demo) */
+  .claim-card {
+    background: var(--bg1);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: clamp(22px, 3vw, 36px);
+    box-shadow: 0 30px 80px -40px rgba(184,32,75,.18), 0 1px 0 rgba(255,255,255,.8) inset;
+  }
+  .claim-form { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
+  @media (min-width: 600px) { .claim-form { grid-template-columns: 1fr auto; } }
+  .claim-input {
+    display: flex; align-items: center; gap: 0;
+    background: var(--bg0); border: 1px solid var(--line-strong); border-radius: 14px;
+    padding: 4px 4px 4px 16px; min-height: 56px;
+  }
+  .claim-input .prefix { color: var(--ink-mute); font-family: var(--mono); font-size: 14px; user-select: none; }
+  .claim-input input {
+    flex: 1; border: 0; background: transparent;
+    font-family: var(--mono); font-size: 16px; padding: 12px 8px; min-width: 0;
+    color: var(--ink0); outline: none;
+  }
+  .claim-input input::placeholder { color: var(--ink-mute); }
+  .claim-btn {
+    background: var(--accent); color: white;
+    border: 0; border-radius: 12px; min-height: 48px; padding: 0 22px;
+    font-weight: 700; font-size: 15px; cursor: pointer; letter-spacing: .01em;
+    box-shadow: 0 8px 18px -6px var(--glow);
+    transition: background .15s, transform .12s;
+  }
+  .claim-btn:hover { background: var(--accent-ink); }
+  .claim-btn:active { transform: translateY(1px); }
+  .claim-meta { margin-top: 14px; display: flex; gap: 16px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; color: var(--ink-mute); letter-spacing: .06em; }
+  .claim-meta span::before { content: "✦"; color: var(--accent); margin-right: 6px; }
+
+  /* PREVIEW (subscriber page mock) */
+  .preview { margin-top: 36px; display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 900px) { .preview { grid-template-columns: 1fr 1.4fr; } }
+  .preview-header { background: var(--bg0); border: 1px solid var(--line); border-radius: 16px; padding: 22px; position: sticky; top: 80px; }
+  .preview-header .avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #ffd9e2, var(--accent)); display: grid; place-items: center; font-family: var(--display); font-size: 28px; color: white; font-weight: 600; overflow: hidden; }
+  .preview-header .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .preview-header h3.name { font-family: var(--display); font-size: 24px; font-weight: 500; margin: 14px 0 6px; }
+  .preview-header .handle { font-family: var(--mono); font-size: 12px; color: var(--ink-mute); letter-spacing: .08em; margin-bottom: 14px; word-break: break-all; }
+  .preview-header .summary { color: var(--ink1); font-size: 14px; line-height: 1.55; }
+  .sub-box { margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line-strong); }
+  .sub-box label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-mute); }
+  .sub-box .row2 { display: flex; gap: 8px; margin-top: 10px; }
+  .sub-box input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg1); font-family: var(--body); font-size: 14px; outline: none; }
+  .sub-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+  .sub-box button { padding: 12px 16px; border: 0; border-radius: 10px; background: var(--ink0); color: var(--bg0); font-weight: 600; font-size: 13px; cursor: pointer; }
+  .sub-box button:hover { background: var(--accent-ink); }
+  .sub-tiers { display: flex; gap: 8px; margin-top: 12px; font-family: var(--mono); font-size: 11px; }
+  .sub-tiers .tier { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--ink1); }
+  .sub-tiers .tier.paid { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .preview-feed { display: flex; flex-direction: column; gap: 14px; }
+  .feed-empty {
+    padding: 40px 24px;
+    border: 1px dashed var(--line-strong); border-radius: 16px;
+    text-align: center; color: var(--ink-mute); font-family: var(--mono); font-size: 13px;
+  }
+  .feed-loading { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--ink-mute); }
+  .feed-loading .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
+  .jelly-card {
+    display: grid; grid-template-columns: 140px 1fr; gap: 16px;
+    background: var(--bg1); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px; transition: border-color .15s, transform .15s;
+    text-decoration: none; color: inherit;
+  }
+  .jelly-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .jelly-card .thumb { aspect-ratio: 4/3; border-radius: 10px; overflow: hidden; background: var(--bg0); position: relative; }
+  .jelly-card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .jelly-card .thumb .play { position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,.65); color: white; padding: 2px 8px; border-radius: 999px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; }
+  .jelly-card h4 { margin: 4px 0 8px; font-family: var(--display); font-size: 19px; font-weight: 500; line-height: 1.2; }
+  .jelly-card p.s { font-size: 13px; color: var(--ink1); margin: 0; line-height: 1.5; }
+  .jelly-card .meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-family: var(--mono); font-size: 11px; color: var(--ink-mute); letter-spacing: .06em; }
+  .jelly-card .meta .tag { padding: 2px 8px; border-radius: 999px; background: var(--bg0); border: 1px solid var(--line); }
+  .jelly-card.featured { border-color: var(--accent); position: relative; }
+  .jelly-card.featured::before { content: "LATEST · MOST RECENT JELLY"; position: absolute; top: -10px; left: 14px; background: var(--accent); color: white; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; padding: 3px 10px; border-radius: 999px; }
+  @media (max-width: 600px) { .jelly-card { grid-template-columns: 1fr; } .jelly-card .thumb { aspect-ratio: 16/9; } }
+  .feed-status { font-family: var(--mono); font-size: 12px; color: var(--ink-mute); margin-bottom: 4px; }
+
+  /* THREE PILLARS */
+  .pillars { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 760px) { .pillars { grid-template-columns: repeat(3, 1fr); gap: 22px; } }
+  .pillar { background: var(--bg1); border: 1px solid var(--line); border-radius: 18px; padding: 28px 26px; position: relative; }
+  .pillar .num { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: .14em; margin-bottom: 14px; }
+  .pillar h3 { font-family: var(--display); font-size: 24px; font-weight: 500; margin-bottom: 10px; letter-spacing: -0.005em; }
+  .pillar p { color: var(--ink1); font-size: 15px; }
+
+  /* SPEC TABLE */
+  .spec { background: var(--bg1); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .spec .row { display: grid; grid-template-columns: 1fr; padding: 18px 24px; border-top: 1px solid var(--line); gap: 6px; }
+  .spec .row:first-child { border-top: 0; }
+  @media (min-width: 680px) { .spec .row { grid-template-columns: 160px 1fr; gap: 32px; align-items: baseline; } }
+  .spec .k { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-mute); }
+  .spec .v { font-family: var(--display); font-size: 18px; font-weight: 500; color: var(--ink0); }
+  .spec .v em { color: var(--accent-ink); font-style: italic; font-weight: 400; }
+
+  /* PRODUCT GRID (subscriber view) */
+  .pgrid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 760px) { .pgrid { grid-template-columns: repeat(2, 1fr); } }
+  .pcard { background: var(--bg1); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .pcard .ic { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; color: white; font-family: var(--display); font-weight: 600; margin-bottom: 14px; }
+  .pcard h4 { margin: 0 0 6px; font-family: var(--display); font-size: 20px; font-weight: 500; }
+  .pcard p { color: var(--ink1); font-size: 14px; margin: 0; }
+
+  /* PULL QUOTE */
+  .pull { text-align: center; max-width: 880px; margin: 0 auto; }
+  .pull blockquote { font-family: var(--display); font-style: italic; font-size: clamp(28px, 4vw, 48px); line-height: 1.15; font-weight: 400; color: var(--ink0); margin: 0; letter-spacing: -0.01em; }
+  .pull blockquote em { color: var(--accent-ink); }
+  .pull cite { display: block; margin-top: 22px; font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--ink-mute); text-transform: uppercase; font-style: normal; }
+  .pull-art { margin: 28px auto 0; max-width: 360px; aspect-ratio: 3/2; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #ffd9e2, #fff8ec); }
+  .pull-art img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* MANIFESTO / LINKEDIN DRAFT */
+  .draft-card {
+    background: var(--bg1);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(22px, 3vw, 36px);
+    max-width: 760px; margin: 0 auto;
+    position: relative;
+  }
+  .draft-card .draft-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .draft-card .draft-head .who { display: flex; align-items: center; gap: 12px; }
+  .draft-card .draft-head .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #ffd9e2, var(--accent)); display: grid; place-items: center; color: white; font-family: var(--display); font-weight: 600; font-size: 18px; }
+  .draft-card .draft-head .meta { line-height: 1.2; }
+  .draft-card .draft-head .meta .n { font-weight: 600; font-size: 14px; }
+  .draft-card .draft-head .meta .h { font-size: 12px; color: var(--ink-mute); }
+  .copy-btn { background: #0a66c2; color: white; border: 0; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 13px; cursor: pointer; transition: background .15s; }
+  .copy-btn:hover { background: #004182; }
+  .copy-btn.copied { background: #2d8e3e; }
+  .draft-body { font-size: 15px; line-height: 1.6; white-space: pre-wrap; color: var(--ink0); }
+  .draft-body a { color: #0a66c2; text-decoration: none; }
+  .draft-body .hash { color: #0a66c2; }
+  .draft-foot { margin-top: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-mute); }
+
+  /* CTA BAND */
+  .cta-band { text-align: center; padding: clamp(56px, 8vw, 100px) 0; background: var(--ink0); color: var(--bg0); border-top: 1px solid var(--ink0); position: relative; overflow: hidden; }
+  .cta-band::before { content: ""; position: absolute; inset: -40% -10% auto auto; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--glow), transparent 65%); }
+  .cta-band h2 { color: var(--bg0); margin: 0 0 16px; position: relative; }
+  .cta-band h2 em { color: var(--accent-soft); font-style: italic; }
+  .cta-band p { color: rgba(255,248,236,.7); margin: 0 auto 28px; max-width: 480px; position: relative; }
+  .cta-band .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+  .cta-band .btn-primary { background: var(--accent); color: white; }
+  .cta-band .btn-primary:hover { background: var(--accent-ink); }
+  .cta-band .btn-secondary { color: var(--bg0); border-color: rgba(255,248,236,.3); }
+  .cta-band .btn-secondary:hover { border-color: var(--bg0); }
+
+  /* FOOTER */
+  footer { padding: 36px 0 56px; border-top: 1px solid var(--line); background: var(--bg0); }
+  footer .row { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center; }
+  footer .creds { font-family: var(--mono); font-size: 11px; color: var(--ink-mute); letter-spacing: .08em; }
+
+  /* GENIE WATERMARK */
+  .gw { position: fixed; bottom: 14px; right: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; background: rgba(19,19,19,.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.08); border-radius: 999px; color: #e5e0d4; font: 11px/1 'Inter', sans-serif; letter-spacing: .16em; text-decoration: none; text-transform: uppercase; z-index: 9999; }
+  .gw img { width: 16px; height: 16px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="bar">
+  <div class="container row">
+    <a class="brand" href="#">
+      <span class="mark">J</span>
+      <span class="name">Jelly<span>Stack</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#how">how it works</a>
+      <a href="#stack">the stack</a>
+      <a href="#draft">tell your people</a>
+      <a class="nav-cta" href="#claim">claim /yourname</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="grid">
+      <div>
+        <span class="kicker"><span class="dot"></span> JELLYSTACK · NEWSLETTERS FOR JELLY MAKERS</span>
+        <h1>your jellies. <em>your newsletter.</em></h1>
+        <p class="sub">pick a Jelly username, collect emails, post a jelly → it ships as a newsletter. Stripe handles the money. you handle the vibes.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#claim">Claim your /username →</a>
+          <a class="btn btn-secondary" href="#how">See how it works</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>3</strong><span>steps to live</span></div>
+          <div class="hero-stat"><strong>$0</strong><span>fixed cost</span></div>
+          <div class="hero-stat"><strong>∞</strong><span>jellies → sends</span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="JellyStack newsletter desktop illustration: open notebook with subscribers, pink wax seal, vintage fountain pen, envelopes mid-flight">
+        <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">
+          <defs>
+            <radialGradient id="bg" cx="50%" cy="30%" r="80%">
+              <stop offset="0%" stop-color="#fff3df"/>
+              <stop offset="55%" stop-color="#ffd9e2"/>
+              <stop offset="100%" stop-color="#ffbac5"/>
+            </radialGradient>
+            <radialGradient id="seal" cx="35%" cy="35%" r="70%">
+              <stop offset="0%" stop-color="#ff8aa9"/>
+              <stop offset="55%" stop-color="#ff5c8a"/>
+              <stop offset="100%" stop-color="#9a1a3d"/>
+            </radialGradient>
+            <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#fbf3e2"/>
+            </linearGradient>
+            <linearGradient id="paper2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbf3e2"/>
+              <stop offset="100%" stop-color="#f0e2bf"/>
+            </linearGradient>
+            <filter id="grain">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+              <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.16 0"/>
+            </filter>
+            <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+              <feOffset dx="0" dy="7"/>
+              <feComponentTransfer><feFuncA type="linear" slope="0.22"/></feComponentTransfer>
+              <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <rect width="400" height="500" fill="url(#bg)"/>
+          <rect width="400" height="500" filter="url(#grain)" opacity=".5"/>
+
+          <!-- back envelope -->
+          <g filter="url(#softShadow)" transform="translate(40 60) rotate(-6)">
+            <rect width="240" height="160" rx="3" fill="url(#paper2)" stroke="#d8c89d" stroke-width="1"/>
+            <path d="M0 0 L120 90 L240 0" fill="none" stroke="#cbb98a" stroke-width="1.2"/>
+            <rect x="166" y="14" width="60" height="40" fill="none" stroke="#cbb98a" stroke-width="1" stroke-dasharray="3 3"/>
+            <text x="178" y="38" font-family="ui-monospace, monospace" font-size="8" fill="#9a8a55" letter-spacing="1">stamp</text>
+          </g>
+
+          <!-- open notebook -->
+          <g filter="url(#softShadow)" transform="translate(50 200) rotate(-3)">
+            <rect width="300" height="225" rx="4" fill="url(#paper)" stroke="#e3d8b9" stroke-width="1"/>
+            <line x1="150" y1="6" x2="150" y2="219" stroke="#e3d8b9" stroke-width="1"/>
+            <g stroke="#d3c7a3" stroke-width="0.6" opacity=".7">
+              <line x1="16" y1="34" x2="138" y2="34"/>
+              <line x1="16" y1="54" x2="138" y2="54"/>
+              <line x1="16" y1="74" x2="130" y2="74"/>
+              <line x1="16" y1="94" x2="125" y2="94"/>
+              <line x1="16" y1="114" x2="138" y2="114"/>
+              <line x1="16" y1="134" x2="108" y2="134"/>
+              <line x1="16" y1="154" x2="132" y2="154"/>
+              <line x1="16" y1="174" x2="118" y2="174"/>
+              <line x1="16" y1="194" x2="96" y2="194"/>
+            </g>
+            <text x="20" y="22" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#3c3b3a">draft #07</text>
+            <text x="165" y="46" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#9a1a3d" font-weight="500">jellystack</text>
+            <line x1="165" y1="55" x2="245" y2="55" stroke="#ff5c8a" stroke-width="1.6"/>
+            <text x="165" y="74" font-family="ui-monospace, monospace" font-size="8" fill="#817e79" letter-spacing="1.2">SUBSCRIBERS</text>
+            <g font-family="ui-monospace, monospace" font-size="9" fill="#3c3b3a">
+              <text x="165" y="92">@iqram</text>
+              <text x="165" y="108">@sarah.dev</text>
+              <text x="165" y="124">@nik</text>
+              <text x="165" y="140">@thelma</text>
+              <text x="165" y="156">@matt.codes</text>
+              <text x="165" y="172">@p.l.</text>
+              <text x="165" y="190" fill="#9a1a3d">+ 312 more ✦</text>
+            </g>
+            <g>
+              <circle cx="275" cy="89" r="2.8" fill="#ff5c8a"/>
+              <circle cx="275" cy="105" r="2.8" fill="#ff5c8a"/>
+              <circle cx="275" cy="121" r="2.8" fill="#ff5c8a"/>
+              <circle cx="275" cy="137" r="2.8" fill="#ff5c8a"/>
+              <circle cx="275" cy="153" r="2.8" fill="#ff5c8a"/>
+              <circle cx="275" cy="169" r="2.8" fill="#ff5c8a"/>
+            </g>
+          </g>
+
+          <!-- wax seal -->
+          <g filter="url(#softShadow)" transform="translate(295 95)">
+            <circle cx="0" cy="0" r="44" fill="url(#seal)"/>
+            <circle cx="0" cy="0" r="38" fill="none" stroke="#fff8ec" stroke-width="1" opacity=".5"/>
+            <path d="M0 -22 L5.2 -7 L20.8 -6.2 L8.3 3.5 L13.2 19 L0 9.3 L-13.2 19 L-8.3 3.5 L-20.8 -6.2 L-5.2 -7 Z" fill="#fff8ec" opacity=".92"/>
+          </g>
+
+          <!-- fountain pen -->
+          <g filter="url(#softShadow)" transform="translate(60 410) rotate(-22)">
+            <rect x="0" y="0" width="180" height="14" rx="6" fill="#1a1a1a"/>
+            <rect x="0" y="0" width="55" height="14" rx="6" fill="#3c3b3a"/>
+            <rect x="55" y="4" width="3" height="6" fill="#c9a44a"/>
+            <rect x="170" y="2" width="14" height="10" rx="2" fill="#c9a44a"/>
+            <polygon points="184,2 200,7 184,12" fill="#c9a44a"/>
+            <polygon points="194,5 202,7 194,9" fill="#9a1a3d"/>
+          </g>
+
+          <!-- flying mini envelopes -->
+          <g opacity=".9">
+            <g transform="translate(325 340) rotate(15)" filter="url(#softShadow)">
+              <rect width="36" height="24" rx="2" fill="#ffffff" stroke="#bab5ad"/>
+              <path d="M0 0 L18 14 L36 0" fill="none" stroke="#bab5ad" stroke-width="1"/>
+              <circle cx="32" cy="4" r="1.6" fill="#ff5c8a"/>
+            </g>
+            <g transform="translate(20 350) rotate(-12)" filter="url(#softShadow)">
+              <rect width="30" height="20" rx="2" fill="#ffffff" stroke="#bab5ad"/>
+              <path d="M0 0 L15 12 L30 0" fill="none" stroke="#bab5ad" stroke-width="1"/>
+              <circle cx="26" cy="3" r="1.4" fill="#ff5c8a"/>
+            </g>
+            <path d="M 360 360 Q 320 320 280 345" stroke="#ff5c8a" stroke-width="1.6" fill="none" stroke-dasharray="2 5" opacity=".85"/>
+            <path d="M 35 370 Q 60 335 95 358" stroke="#ff5c8a" stroke-width="1.6" fill="none" stroke-dasharray="2 5" opacity=".85"/>
+          </g>
+        </svg>
+        <span class="seal">JELLY<br>STACK<br>✦ 2026</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== 01 · CLAIM (live demo) ===== -->
+<section class="s" id="claim">
+  <div class="container">
+    <div class="head">
+      <p class="eyebrow">01 · CLAIM</p>
+      <h2>Start with a Jelly username.</h2>
+      <p class="lede">Type yours below. Default is <code style="font-family:var(--mono); background: var(--bg1); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line);">iqram</code> — overwrite it. We pull your jellies via Jelly search and spin up your page at <code style="font-family:var(--mono); background: var(--bg1); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line);">jellystack.xyz/yourname</code>.</p>
+    </div>
+
+    <div class="claim-card">
+      <form class="claim-form" onsubmit="event.preventDefault(); loadJellies();">
+        <label class="claim-input" for="uname-input">
+          <span class="prefix">jellystack.xyz/</span>
+          <input id="uname-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" value="iqram" placeholder="yourname" aria-label="Jelly username">
+        </label>
+        <button class="claim-btn" type="submit">Claim ✦</button>
+      </form>
+      <div class="claim-meta">
+        <span>Live search against Jelly</span>
+        <span>Page goes live instantly</span>
+        <span>Always-on email capture</span>
+      </div>
+
+      <div class="preview">
+        <aside class="preview-header">
+          <div class="avatar" id="prev-avatar">I</div>
+          <h3 class="name" id="prev-name">Iqram Magdon-Ismail</h3>
+          <div class="handle" id="prev-handle">jellystack.xyz/iqram</div>
+          <p class="summary" id="prev-summary">Indie maker, Venmo co-founder, building in public. Subscribe to get every jelly straight to your inbox.</p>
+          <div class="sub-box">
+            <label for="sub-email">Subscribe to this stack</label>
+            <div class="row2">
+              <input id="sub-email" type="email" placeholder="you@yours.com" required>
+              <button type="button" onclick="fakeSub()">Subscribe</button>
+            </div>
+            <div class="sub-tiers">
+              <span class="tier">Free</span>
+              <span class="tier paid">Paid · $5/mo</span>
+            </div>
+          </div>
+        </aside>
+
+        <div class="preview-feed" id="prev-feed">
+          <div class="feed-status" id="prev-status">Loading jellies for <strong>@iqram</strong>…</div>
+          <div class="feed-loading"><span class="pulse"></span> talking to api.jellyjelly.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 02 · THREE PILLARS ===== -->
+<section class="s alt" id="how">
+  <div class="container">
+    <div class="head">
+      <p class="eyebrow">02 · HOW IT WORKS</p>
+      <h2>Three moves. <em>That's the whole product.</em></h2>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="num">01 ✦</div>
+        <h3>Pick a username</h3>
+        <p>Jelly search finds you. Your page goes live instantly at <code style="font-family:var(--mono);font-size:13px">jellystack.xyz/you</code>.</p>
+      </div>
+      <div class="pillar">
+        <div class="num">02 ✦</div>
+        <h3>Collect emails</h3>
+        <p>Visitors subscribe free, or pay via Stripe for premium jellies. Free + paid both supported.</p>
+      </div>
+      <div class="pillar">
+        <div class="num">03 ✦</div>
+        <h3>Post → send</h3>
+        <p>Add any jelly you've made. One tap fans it out as a newsletter to every subscriber, instantly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 03 · PRODUCT GRID ===== -->
+<section class="s" id="onpage">
+  <div class="container">
+    <div class="head">
+      <p class="eyebrow">03 · ON YOUR PAGE</p>
+      <h2>What subscribers see.</h2>
+    </div>
+    <div class="pgrid">
+      <div class="pcard"><div class="ic">★</div><h4>Latest jelly</h4><p>Featured at the top — title, summary, thumbnail, with a paywall gate for paid tiers.</p></div>
+      <div class="pcard"><div class="ic">≡</div><h4>Archive</h4><p>Every jelly you've shipped, reverse-chronological. Searchable. Permalinked.</p></div>
+      <div class="pcard"><div class="ic">✉</div><h4>Subscribe box</h4><p>Email + optional Stripe checkout for paid tier. Lives on every page.</p></div>
+      <div class="pcard"><div class="ic">⊙</div><h4>About</h4><p>Pulled from your Jelly profile — full name, avatar, bio. Editable in one click.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 04 · SPEC TABLE ===== -->
+<section class="s alt" id="stack">
+  <div class="container">
+    <div class="head">
+      <p class="eyebrow">04 · UNDER THE HOOD</p>
+      <h2>The stack.</h2>
+    </div>
+    <div class="spec">
+      <div class="row"><div class="k">Identity</div><div class="v">Jelly username <em>+ Jelly search API</em></div></div>
+      <div class="row"><div class="k">Payments</div><div class="v"><em>Stripe Checkout + Billing</em> — your account, your money</div></div>
+      <div class="row"><div class="k">Email</div><div class="v">Transactional + broadcast on every new jelly</div></div>
+      <div class="row"><div class="k">Content</div><div class="v">Any jelly you've made → <em>one-tap publish</em></div></div>
+      <div class="row"><div class="k">URL</div><div class="v">jellystack.xyz/<em>{username}</em></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 05 · PULL QUOTE ===== -->
+<section class="s" id="thesis">
+  <div class="container">
+    <div class="pull">
+      <p class="eyebrow">05 · THE THESIS</p>
+      <blockquote>"the future of <em>all these things</em> is personal indie developers."</blockquote>
+      <cite>— iqram, on the clip that built this site</cite>
+      <div class="pull-art" aria-hidden="true">
+        <svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff3df"/>
+              <stop offset="100%" stop-color="#ffd9e2"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="240" fill="url(#sky)"/>
+          <!-- envelope trail -->
+          <path d="M 20 200 Q 100 100 200 130 T 340 60" stroke="#ff5c8a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-dasharray="3 7"/>
+          <!-- envelope -->
+          <g transform="translate(260 40) rotate(15)">
+            <rect width="80" height="56" rx="3" fill="#ffffff" stroke="#bab5ad" stroke-width="1"/>
+            <path d="M0 0 L40 36 L80 0" fill="none" stroke="#bab5ad" stroke-width="1.2"/>
+            <circle cx="68" cy="10" r="4" fill="#ff5c8a"/>
+            <path d="M68 6 L69.2 8.8 L72.4 9 L70 11 L70.8 14 L68 12.4 L65.2 14 L66 11 L63.6 9 L66.8 8.8 Z" fill="#fff8ec"/>
+          </g>
+          <!-- start point indicator -->
+          <circle cx="20" cy="200" r="4" fill="#9a1a3d"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 06 · LINKEDIN DRAFT ===== -->
+<section class="s alt" id="draft">
+  <div class="container">
+    <div class="head" style="text-align:center; margin-left:auto; margin-right:auto;">
+      <p class="eyebrow">06 · LINKEDIN DRAFT</p>
+      <h2>Tell your people.</h2>
+      <p class="lede" style="margin-left:auto;margin-right:auto">A ready-to-post draft. Tap copy, paste into LinkedIn, done.</p>
+    </div>
+    <div class="draft-card">
+      <div class="draft-head">
+        <div class="who">
+          <div class="avatar">I</div>
+          <div class="meta">
+            <div class="n">Iqram Magdon-Ismail</div>
+            <div class="h">co-founder · indie maker · now</div>
+          </div>
+        </div>
+        <button class="copy-btn" id="copy-draft" onclick="copyDraft()">Copy post</button>
+      </div>
+      <div class="draft-body" id="draft-body">anyone can build a Substack now.
+
+I just spun up JellyStack — pick a Jelly username, collect emails, post a jelly, and it ships as a newsletter. Stripe plugged in. Live in minutes.
+
+the wild part: I didn't write Substack. I wished it out loud and it built itself.
+
+the future of software is personal indie developers shipping the tools they want to use, the same afternoon they think of them.
+
+try mine → jellystack.xyz/iqram
+build yours → just ask.
+
+<span class="hash">#indiedev</span> <span class="hash">#buildinpublic</span> <span class="hash">#newsletters</span></div>
+      <div class="draft-foot">draft · edit before posting · 3 more variants available — ask Genie</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 07 · CTA BAND ===== -->
+<section class="cta-band" id="go">
+  <div class="container">
+    <p class="eyebrow" style="color: rgba(255,186,197,.8); margin-bottom: 12px;">07 · GO</p>
+    <h2>Claim <em>/yourname.</em></h2>
+    <p>Type a Jelly username above. We do the rest.</p>
+    <div class="btns">
+      <a class="btn btn-primary" href="#claim">Claim now →</a>
+      <a class="btn btn-secondary" href="#stripe-info">Connect Stripe</a>
+    </div>
+  </div>
+</section>
+
+<footer id="stripe-info">
+  <div class="container row">
+    <div class="creds">JELLYSTACK · powered by Jelly search · payments by Stripe · made for indie makers · 2026</div>
+    <div class="creds">✦ a jelly, claw'd</div>
+  </div>
+</footer>
+
+<a class="gw" href="https://jelly-claw.com" target="_blank" rel="noopener">
+  <img src="/favicon.svg" alt="">
+  <span>genie</span>
+</a>
+
+<script>
+  const API_BASE = 'https://api.jellyjelly.com';
+  const feed = document.getElementById('prev-feed');
+  const statusEl = document.getElementById('prev-status');
+  const nameEl = document.getElementById('prev-name');
+  const handleEl = document.getElementById('prev-handle');
+  const summaryEl = document.getElementById('prev-summary');
+  const avatarEl = document.getElementById('prev-avatar');
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function relTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const s = Math.max(1, Math.floor((Date.now() - d) / 1000));
+    if (s < 60) return s + 's ago';
+    if (s < 3600) return Math.floor(s/60) + 'm ago';
+    if (s < 86400) return Math.floor(s/3600) + 'h ago';
+    return Math.floor(s/86400) + 'd ago';
+  }
+
+  async function loadJellies() {
+    const raw = document.getElementById('uname-input').value.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'');
+    if (!raw) return;
+    document.getElementById('uname-input').value = raw;
+    handleEl.textContent = 'jellystack.xyz/' + raw;
+    nameEl.textContent = '@' + raw;
+    summaryEl.textContent = 'Loading the public Jelly profile for @' + raw + '…';
+    avatarEl.textContent = raw[0].toUpperCase();
+    avatarEl.innerHTML = raw[0].toUpperCase();
+    feed.innerHTML = '<div class="feed-status">Searching jellies for <strong>@' + escapeHtml(raw) + '</strong>…</div><div class="feed-loading"><span class="pulse"></span> talking to api.jellyjelly.com</div>';
+    try {
+      const resp = await fetch(API_BASE + '/v3/jelly/search?username=' + encodeURIComponent(raw) + '&page_size=12');
+      if (!resp.ok) throw new Error('http ' + resp.status);
+      const data = await resp.json();
+      renderFeed(raw, data);
+    } catch (err) {
+      feed.innerHTML = '<div class="feed-empty">Couldn\'t reach Jelly right now. Try again in a moment.<br><span style="opacity:.7">' + escapeHtml(err.message) + '</span></div>';
+    }
+  }
+
+  function renderFeed(uname, data) {
+    const jellies = (data && data.jellies) || [];
+    if (!jellies.length) {
+      feed.innerHTML = '<div class="feed-empty">No jellies found for <strong>@' + escapeHtml(uname) + '</strong>.<br>Try <code>iqram</code> for the live demo.</div>';
+      return;
+    }
+    // Update profile from first participant matching username
+    let me = null;
+    for (const j of jellies) {
+      const hit = (j.participants || []).find(p => (p.username||'').toLowerCase() === uname);
+      if (hit) { me = hit; break; }
+    }
+    if (me) {
+      nameEl.textContent = me.full_name || '@' + uname;
+      if (me.pfp_url) {
+        avatarEl.innerHTML = '<img src="' + escapeHtml(me.pfp_url) + '" alt="">';
+      }
+    }
+    summaryEl.textContent = data.total + ' jellies in the public archive. Subscribe to get the next one in your inbox.';
+
+    let html = '<div class="feed-status">Found <strong>' + data.total + '</strong> jellies for <strong>@' + escapeHtml(uname) + '</strong>. Showing latest ' + jellies.length + '.</div>';
+    jellies.forEach((j, idx) => {
+      const watch = 'https://jellyjelly.com/watch/' + j.id;
+      const thumb = j.thumbnail_url || '';
+      const title = j.title || 'Untitled jelly';
+      const sum = j.summary || '';
+      const topics = (j.topics || []).slice(0, 2);
+      const featured = idx === 0 ? ' featured' : '';
+      const thumbHtml = thumb ? '<img src="' + escapeHtml(thumb) + '" alt="" loading="lazy">' : '';
+      const tagHtml = topics.map(t => '<span class="tag">' + escapeHtml(t) + '</span>').join('');
+      html += '<a class="jelly-card' + featured + '" href="' + watch + '" target="_blank" rel="noopener">'
+            +   '<div class="thumb">' + thumbHtml + '<span class="play">▶ play</span></div>'
+            +   '<div><h4>' + escapeHtml(title) + '</h4>'
+            +     '<p class="s">' + escapeHtml(sum) + '</p>'
+            +     '<div class="meta"><span>' + relTime(j.posted_at) + '</span>' + tagHtml + '</div>'
+            +   '</div>'
+            + '</a>';
+    });
+    feed.innerHTML = html;
+  }
+
+  function fakeSub() {
+    const inp = document.getElementById('sub-email');
+    if (!inp.value) { inp.focus(); return; }
+    const btn = inp.nextElementSibling;
+    btn.textContent = 'Subscribed ✦';
+    btn.style.background = '#2d8e3e';
+    setTimeout(() => { btn.textContent = 'Subscribe'; btn.style.background = ''; inp.value = ''; }, 2200);
+  }
+
+  function copyDraft() {
+    const text = `anyone can build a Substack now.
+
+I just spun up JellyStack — pick a Jelly username, collect emails, post a jelly, and it ships as a newsletter. Stripe plugged in. Live in minutes.
+
+the wild part: I didn't write Substack. I wished it out loud and it built itself.
+
+the future of software is personal indie developers shipping the tools they want to use, the same afternoon they think of them.
+
+try mine → jellystack.xyz/iqram
+build yours → just ask.
+
+#indiedev #buildinpublic #newsletters`;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copy-draft');
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy post'; btn.classList.remove('copied'); }, 1500);
+    }).catch(() => alert('Copy failed — select manually.'));
+  }
+
+  // Auto-load iqram on first visit
+  document.addEventListener('DOMContentLoaded', () => loadJellies());
+</script>
+
+</body>
+</html>
